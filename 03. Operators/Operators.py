@@ -1,131 +1,26 @@
-# 1. Arithmetic Operators
+from PIL import Image
+import numpy as np, os
 
-# Addition
-print(2 + 3)
-print(2.5 + 3.5)
-print(2.5 + 3)
-print(True + False)
-print('Darshan ' + 'Krishna' + ' is a Runner and an Engineer')
-print('-'*30)
+path = "/mnt/data/Darshan_SK_Git_Cheat_Sheet_Word_for_Word.png"
+im = Image.open(path).convert("RGB")
+arr = np.array(im).astype(np.int16)
 
-# Subtraction
-print(2 - 3)
-print(2.5 - 3.5)
-print(2.5 - 3)
-print(False - True)
-print('-'*30)
+# Recolor the two exact body-text inks used in the existing poster.
+# Heading/title blue (#142B63) and all panel borders/backgrounds remain unchanged.
+body_ink = np.array([23, 36, 58])       # #17243A
+code_ink = np.array([24, 60, 112])      # #183C70
 
-# Multiplication
-print(2 * 3)
-print(2.5 * 3.5)
-print(2.5 * 3)
-print(True * True)
-print('-'*30)
+dist_body = np.max(np.abs(arr - body_ink), axis=2)
+dist_code = np.max(np.abs(arr - code_ink), axis=2)
 
-# Division
-print(3 / 2)
-print(2.5 / 5.0)
-print(2.5 / 1)
-print('-'*30)
+# Include anti-aliased edge pixels close to the body/code inks while excluding
+# the distinct blue heading color.
+mask = (dist_body <= 5) | (dist_code <= 5)
+arr[mask] = np.array([0, 0, 0], dtype=np.int16)
 
-# Floor Division
-print(3 // 2)
-print(5.5 // 5)
-print(2.7 // 5.0)
-print(2.8 // 1)
-print(2.3 // 1)
-print('-'*30)
+out = "/mnt/data/Darshan_SK_Git_Cheat_Sheet_Black_Text_Blue_Headings.png"
+Image.fromarray(arr.astype(np.uint8), "RGB").save(out, "PNG", optimize=True)
 
-# Modulo
-print(3 % 2)
-print(2.5 % 5.0)
-print(2.5 % 1)
-print(5 % 8)
-print(13 % 85)
-print(3.6 % 1)
-print('-'*30)
-
-# Exponentiation
-print(3 ** 5)
-print(2.5 ** 5.0)
-print(2.5 ** 1)
-print('-'*30)
-
-# abs
-print(abs(-3.5))
-print(abs(-35))
-print('-'*30)
-
-# round
-print(round(3.42349238, 4))
-print('-'*30)
-
-# pow
-print(pow(3,5))
-print(pow(5,3))
-print('-'*30)
-
-# 2. Comparison Operators
-
-# ==
-print(1 == 2)
-print(1.0 == 1)
-print('A' == 'a')
-print(True == 1)
-print(False == 0)
-print('-'*30)
-
-# !=
-print(1 != 2)
-print(1.0 != 1)
-print('A' != 'a')
-print(True != 1)
-print(False != 0)
-print('-'*30)
-
-# >
-print(1 > 2)
-print(1.0 > 1)
-print(3 > True)
-print(False > 0)
-print('-'*30)
-
-# <
-print(1 < 2)
-print(1.0 < 1)
-print(3 < True)
-print(False < 0)
-print('-'*30)
-
-# <=
-print(1 <= 2)
-print(1.0 <= 1)
-print(3 <= True)
-print(False <= 0)
-print('-'*30)
-
-# >=
-print(1 >= 2)
-print(1.0 >= 1)
-print(3 >= True)
-print(False >= 0)
-print('-'*30)
-
-# 3. Logical Operators
-
-# and
-print(True and True)
-print(False and True)
-print(True and False)
-print(False and False)
-print('-'*30)
-
-# or
-print(True or True)
-print(False or True)
-print(True or False)
-print(False or False)
-print('-'*30)
-
-# not
-print(not True)
+print(f"Updated image saved: {out}")
+print(f"Dimensions: {im.width} × {im.height}")
+print("Body and code text changed to black; blue headings, borders, and backgrounds preserved.")
